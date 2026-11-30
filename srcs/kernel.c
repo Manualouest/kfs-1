@@ -6,14 +6,16 @@
 /*   By: mbirou <mbirou@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/19 18:26:55 by mbirou            #+#    #+#             */
-/*   Updated: 2026/11/25 21:01:58 by mbirou           ###   ########.fr       */
+/*   Updated: 2026/11/30 20:16:59 by eblondee         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include <kernel.h>
+#include <gdt.h>
 
 void	kmain(void)
 {
+	init_gdt();
 	init_terminal();
 
 	if (!init_devices())

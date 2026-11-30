@@ -3,6 +3,7 @@ ENTRY(_start)
 PHDRS
 {
     text PT_LOAD FLAGS(5); /* 4 (Read) + 1 (Execute) = R E */
+    rodata PT_LOAD FLAGS(4); /* 4 (Read)               = R-- */
     data PT_LOAD FLAGS(6); /* 4 (Read) + 2 (Write)   = RW  */
 }
 
@@ -14,8 +15,12 @@ SECTIONS
     {
         KEEP(*(.multiboot))
         *(.text)
-        *(.rodata*)
     } :text
+
+	.rodata ALIGN(4K) :
+	{
+		*(.rodata*)
+	} :rodata
 
     .data ALIGN(4K) :
     {

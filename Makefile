@@ -42,12 +42,14 @@ C_SRCS      := kernel.c\
 			   drivers/devices/PS2/controller.c\
 			   drivers/devices/PS2/mouse.c\
 			   drivers/devices/PS2/keyboard.c\
+			   gdt/gdt.c\
 			   klib/printk.c\
 			   klib/kmem.c\
 			   klib/cast.c\
 			   klib/kstr.c
 
-ASM_SRCS    := boot.s
+ASM_SRCS    := boot.s\
+			   gdt/gdt_flush.s\
 
 vpath %.c $(SRC_DIR)
 vpath %.s $(SRC_DIR)
