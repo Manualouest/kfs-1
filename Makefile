@@ -46,7 +46,8 @@ C_SRCS      := kernel.c\
 			   klib/printk.c\
 			   klib/kmem.c\
 			   klib/cast.c\
-			   klib/kstr.c
+			   klib/kstr.c\
+			   shell/stack_cmd.c
 
 ASM_SRCS    := boot.s\
 			   gdt/gdt_flush.s\
