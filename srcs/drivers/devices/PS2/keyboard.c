@@ -6,7 +6,7 @@
 /*   By: mbirou <mbirou@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/19 23:24:49 by mbirou            #+#    #+#             */
-/*   Updated: 2026/11/26 10:07:25 by mbirou           ###   ########.fr       */
+/*   Updated: 2026/12/02 19:00:14 by mbirou           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -82,7 +82,7 @@ static int	special_keys(uint8_t keycode)
 			break;
 		case KEY_ENTER:
 			if (!get_state_key_status(CTRL | ALT))
-				newline();
+				confirm_command();
 			break ;
 
 		case KEY_LEFT_CTRL:
@@ -164,7 +164,12 @@ int	poll_keyboard(void)
 	if (scancode == -1)
 		return (0);
 
-	if (special_keys(scancode))
+	int	special_keys_check = special_keys(scancode);
+
+	if (special_keys_check == -1)
+		return (0);
+
+	if (special_keys_check)
 		return (1);
 
 	if (scancode > KEY_F12)

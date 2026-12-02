@@ -6,7 +6,7 @@
 /*   By: mbirou <mbirou@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/19 17:55:43 by mbirou            #+#    #+#             */
-/*   Updated: 2026/12/01 20:54:47 by eblondee         ###   ########.fr       */
+/*   Updated: 2026/12/02 18:52:31 by mbirou           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -85,10 +85,11 @@ enum vga_color {
 
 uint16_t	invert_color(uint16_t c);
 void		switch_window(int way);
-void		toggle_cursor(void);
+void		toggle_cursor(STATE status);
 void		set_cursor_pos(int x, int y);
 uint16_t	get_cursor_pos(void);
 void		move_cursor(int move_x, int move_y);
+void		move_writing_cursor(int move_x);
 void		scroll_up(void);
 void		scroll_down(void);
 void		clipboard_to_cursor();
@@ -100,6 +101,7 @@ void		putchar(unsigned char c);
 void		write_color(const char *str, uint8_t color);
 void		write(const char *str);
 void		newline(void);
+void		confirm_command(void);
 void		tabulation(void);
 void		set_pos(size_t nx, size_t ny);
 void		clear_line(size_t y);

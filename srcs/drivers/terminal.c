@@ -6,7 +6,7 @@
 /*   By: mbirou <mbirou@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/19 17:52:43 by mbirou            #+#    #+#             */
-/*   Updated: 2026/11/25 21:01:53 by mbirou           ###   ########.fr       */
+/*   Updated: 2026/12/02 18:58:47 by mbirou           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -30,9 +30,26 @@ static volatile uint16_t	buffer_terminal[NB_WINDOWS][FULL_HEIGHT * FULL_WIDTH] =
 
 static volatile uint16_t	clipboard[VGA_HEIGHT + 1][VGA_WIDTH + 1] = {0};
 
+static int					cursos_status;
+static char					command_buffer[FULL_HEIGHT * FULL_WIDTH + 1] = {0};
+
 static void	evil_scroll_down(void);
 
-static int	cursos_status;
+
+char	*get_cmd() // TODO: rework
+{
+	bzero(command_buffer, FULL_HEIGHT * FULL_WIDTH);
+
+	size_t	i = 0;
+	while (y * VGA_WIDTH + i < VGA_HEIGHT * VGA_WIDTH && visible_terminal[y * VGA_WIDTH + i] != EMPTY_CHAR)
+	{
+		command_buffer[i] = visible_terminal[y * VGA_WIDTH + i];
+		i ++;
+	}
+	return (command_buffer);
+}
+
+
 
 static inline uint16_t	encode_char(unsigned char c, uint8_t color)
 {
@@ -87,9 +104,9 @@ void	switch_window(int way)
 	set_pos(x, y);
 }
 
-void	toggle_cursor(void)
+void	toggle_cursor(STATE status)
 {
-	cursos_status = !cursos_status;
+	cursos_status = status;
 	if (cursos_status)
 	{
 		write_port(0x3D4, 0x0A);
@@ -152,6 +169,16 @@ static void	verify_pos(void)
 		y = VGA_HEIGHT - 1;
 		set_cursor_pos(x, y);
 	}
+}
+
+void	move_writing_cursor(int move_x)
+{
+	if ((x == 0 && move_x < 0)
+		|| (x == VGA_WIDTH - 1 && move_x > 0))
+		return ;
+	
+	x += move_x;
+	set_cursor_pos(x, y);
 }
 
 void	scroll_up(void)
@@ -366,6 +393,17 @@ void	newline(void)
 	set_cursor_pos(x, y);
 }
 
+void	confirm_command(void)
+{
+	x = 0;
+
+	char	*cmd = get_cmd(); // TODO use returned command at end of function
+
+	y ++;
+	verify_pos();
+	set_cursor_pos(x, y);
+}
+
 void	tabulation(void)
 {
 	x = (x + 4) & ~3;
@@ -469,6 +507,7 @@ void	init_terminal(void)
 	curr_window = 0;
 
 	clear_screen();
+	toggle_cursor(ON);
 	set_cursor_pos(0, 0);
 
 	printk_color(RED, forty_two1);
