@@ -6,7 +6,7 @@
 /*   By: mbirou <mbirou@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/19 17:52:43 by mbirou            #+#    #+#             */
-/*   Updated: 2026/12/02 18:58:47 by mbirou           ###   ########.fr       */
+/*   Updated: 2026/12/02 21:20:52 by mbirou           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,6 +16,7 @@
 #define FULL_WIDTH		80
 #define FULL_HEIGHT		100
 #define NB_WINDOWS		5
+#define NB_SAVE_CMDS	20
 #define VGA_ADDRESS		0xB8000
 #define EMPTY_CHAR		0b0000111100100000	// ' ' in default color
 
@@ -32,24 +33,26 @@ static volatile uint16_t	clipboard[VGA_HEIGHT + 1][VGA_WIDTH + 1] = {0};
 
 static int					cursos_status;
 static char					command_buffer[FULL_HEIGHT * FULL_WIDTH + 1] = {0};
+static char					curr_command_buffer[FULL_HEIGHT * FULL_WIDTH + 1] = {0};
+static int					curr_cmd;
+static size_t				save_cursor_y;
+static size_t				save_scroll_y;
+static char					past_command_buffer[NB_SAVE_CMDS][FULL_HEIGHT * FULL_WIDTH + 1] = {0};
 
 static void	evil_scroll_down(void);
 
 
 char	*get_cmd() // TODO: rework
 {
-	bzero(command_buffer, FULL_HEIGHT * FULL_WIDTH);
-
 	size_t	i = 0;
 	while (y * VGA_WIDTH + i < VGA_HEIGHT * VGA_WIDTH && visible_terminal[y * VGA_WIDTH + i] != EMPTY_CHAR)
 	{
-		command_buffer[i] = visible_terminal[y * VGA_WIDTH + i];
+		command_buffer[i] = (visible_terminal[y * VGA_WIDTH + i] & 0xFF);
 		i ++;
 	}
+	command_buffer[i] = 0;
 	return (command_buffer);
 }
-
-
 
 static inline uint16_t	encode_char(unsigned char c, uint8_t color)
 {
@@ -179,6 +182,72 @@ void	move_writing_cursor(int move_x)
 	
 	x += move_x;
 	set_cursor_pos(x, y);
+}
+
+static void	save_cmd(const char *cmd)
+{
+	if (cmd[0])
+	{
+		int	i = 0;
+		for (i = NB_SAVE_CMDS - 1; i > 0; --i)
+		{
+			int	ii = 0;
+			while (past_command_buffer[i - 1][ii])
+			{
+				past_command_buffer[i][ii] = past_command_buffer[i - 1][ii];
+				ii ++;
+			}
+			past_command_buffer[i][ii] = 0;
+		}
+		i = 0;
+		for (i = 0; cmd[i]; ++i)
+			past_command_buffer[0][i] = cmd[i];
+		past_command_buffer[0][i] = 0;
+	}
+}
+
+void	move_past_cmd(int move)
+{
+	if (curr_cmd == -1 && move > 0)
+	{
+		char *cmd = get_cmd();
+		int	i = 0;
+		for (i = 0; cmd[i]; ++i)
+			curr_command_buffer[i] = cmd[i];
+		curr_command_buffer[i] = 0;
+	}
+
+	if ((curr_cmd == -1 && move < 0)
+	 	|| (curr_cmd == NB_SAVE_CMDS - 1 && move > 0)
+		|| (curr_cmd + move != -1 && !past_command_buffer[curr_cmd + move][0]))
+		return ;
+
+	if (curr_cmd != -1)
+	{
+		char *cmd = get_cmd();
+		int	i = 0;
+		for (i = 0; cmd[i]; ++i)
+			past_command_buffer[curr_cmd][i] = cmd[i];
+		past_command_buffer[curr_cmd][i] = 0;
+	}
+
+	curr_cmd += move;
+
+	clear_zone(0, save_cursor_y, VGA_WIDTH - 1, (save_scroll_y == scroll_y ? y: (VGA_HEIGHT - 1) + (scroll_y - save_scroll_y)));
+
+	while (scroll_y != save_scroll_y)
+	{
+		if (scroll_y > save_scroll_y)
+			scroll_up();
+		else
+			scroll_down();
+	}
+
+	set_pos(0, save_cursor_y);
+	if (curr_cmd == -1)
+		write(curr_command_buffer);
+	else
+		write(past_command_buffer[curr_cmd]);
 }
 
 void	scroll_up(void)
@@ -398,10 +467,14 @@ void	confirm_command(void)
 	x = 0;
 
 	char	*cmd = get_cmd(); // TODO use returned command at end of function
+	save_cmd(cmd);
 
 	y ++;
 	verify_pos();
 	set_cursor_pos(x, y);
+	save_cursor_y = y;
+	save_scroll_y = scroll_y;
+	curr_cmd = -1;
 }
 
 void	tabulation(void)
@@ -438,7 +511,8 @@ void	clear_zone(size_t target_x, size_t target_y, size_t size_x, size_t size_y)
 	{
 		for (size_t index_x = 0; index_x < size_x; ++index_x)
 		{
-			visible_terminal[(target_y + index_y) * VGA_WIDTH + (target_x + index_x)] = EMPTY_CHAR;
+			if (target_y + index_y < VGA_HEIGHT)
+				visible_terminal[(target_y + index_y) * VGA_WIDTH + (target_x + index_x)] = EMPTY_CHAR;
 			buffer_terminal[curr_window][(target_y + index_y + scroll_y) * FULL_WIDTH + (target_x + index_x)] = EMPTY_CHAR;
 		}
 	}
@@ -505,6 +579,9 @@ void	init_terminal(void)
 	offset_y = 0;
 	cursos_status = 1;
 	curr_window = 0;
+	curr_cmd = 0;
+	save_cursor_y = 0;
+	save_scroll_y = 0;
 
 	clear_screen();
 	toggle_cursor(ON);

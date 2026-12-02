@@ -6,7 +6,7 @@
 /*   By: mbirou <mbirou@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/19 17:55:43 by mbirou            #+#    #+#             */
-/*   Updated: 2026/12/02 18:52:31 by mbirou           ###   ########.fr       */
+/*   Updated: 2026/12/02 20:43:27 by mbirou           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -90,6 +90,7 @@ void		set_cursor_pos(int x, int y);
 uint16_t	get_cursor_pos(void);
 void		move_cursor(int move_x, int move_y);
 void		move_writing_cursor(int move_x);
+void		move_past_cmd(int move);
 void		scroll_up(void);
 void		scroll_down(void);
 void		clipboard_to_cursor();

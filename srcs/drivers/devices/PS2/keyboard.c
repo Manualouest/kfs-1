@@ -6,7 +6,7 @@
 /*   By: mbirou <mbirou@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/19 23:24:49 by mbirou            #+#    #+#             */
-/*   Updated: 2026/12/02 19:00:14 by mbirou           ###   ########.fr       */
+/*   Updated: 2026/12/02 20:43:14 by mbirou           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,6 +20,9 @@ enum KEYS{	NONE, KEY_ESCAPE, KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KE
 			KEY_CAPS_LOCK, KEY_F1, KEY_F2, KEY_F3, KEY_F4, KEY_F5, KEY_F6, KEY_F7, KEY_F8, KEY_F9, KEY_F10, KEY_NUM_LOCK, KEY_SCROLL_LOCK,
 			KEY_KP_7, KEY_KP_8, KEY_KP_9, KEY_KP_SUB, KEY_KP_4, KEY_KP_5, KEY_KP_6, KEY_KP_ADD, KEY_KP_1, KEY_KP_2, KEY_KP_3, KEY_KP_0,
 			KEY_KP_DOT, BAD, BAD1, BAD2, KEY_F11, KEY_F12 };
+
+enum SPECIAL_KEYS{	UP = 0xC8, LEFT = 0xCB, RIGHT = 0xCD, DOWN = 0xD0};
+
 static const char	*key_values[89] = {	"BAD", "ESCAPE", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "=", "BACKSPACE", "TAB",
 									"q", "w", "e", "r", "t", "y", "u", "i", "o", "p", "[", "]", "ENTER", "LEFT_CTRL",
 									"a", "s", "d", "f", "g", "h", "j", "k", "l", ";", "'", "`", "LEFT_SHIFT", "\\",
@@ -58,13 +61,38 @@ int	setup_keyboard(void)
 	return (1);
 }
 
+static int	second_special_keys(uint8_t keycode)
+{
+	switch (keycode)
+	{
+		case UP:
+			move_past_cmd(1);
+			break;
+		case LEFT:
+			move_writing_cursor(-1);
+			break;
+		case RIGHT:
+			move_writing_cursor(1);
+			break;
+		case DOWN:
+			move_past_cmd(-1);
+			break;
+		
+		default:
+			return (0);
+	}
+	return (1);
+}
+
 static int	special_keys(uint8_t keycode)
 {
 	switch (keycode)
 	{
 		case 0xE0:
-			flush();
-			break;
+			int	new_code = safe_read_port(0x60);
+			if (new_code == -1)
+				return (-1);
+			return (second_special_keys(new_code));
 		case KEY_BACKSPACE:
 			if (!get_state_key_status(CTRL | ALT))
 				erase_char();
