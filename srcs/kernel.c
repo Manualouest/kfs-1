@@ -6,7 +6,7 @@
 /*   By: mbirou <mbirou@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/19 18:26:55 by mbirou            #+#    #+#             */
-/*   Updated: 2026/12/01 20:55:57 by eblondee         ###   ########.fr       */
+/*   Updated: 2026/12/02 20:28:38 by eblondee         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -24,7 +24,6 @@ void	kmain(void)
 		return ;
 	}
 
-	stack_cmd();
 	int	status = poll();
 	while (status)
 		status = poll();

@@ -6,7 +6,7 @@
 /*   By: mbirou <mbirou@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/19 18:04:51 by mbirou            #+#    #+#             */
-/*   Updated: 2026/11/21 00:04:24 by mbirou           ###   ########.fr       */
+/*   Updated: 2026/12/02 21:07:19 by eblondee         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,4 +26,10 @@ void write_port(uint16_t port, uint8_t data)
 	__asm__ volatile ("outb %0, %1"
 						:
 						: "a"(data), "Nd"(port));
+}
+
+void medium_write_port(uint16_t port, uint16_t val)
+{
+	__asm__ volatile ("outw %0, %1" :
+					: "a"(val), "Nd"(port));
 }

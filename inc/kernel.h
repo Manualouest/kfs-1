@@ -6,7 +6,7 @@
 /*   By: mbirou <mbirou@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/19 17:55:43 by mbirou            #+#    #+#             */
-/*   Updated: 2026/12/02 20:43:27 by mbirou           ###   ########.fr       */
+/*   Updated: 2026/12/02 22:08:14 by eblondee         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -56,6 +56,11 @@ void	swap(void *a, void *b);
 int32_t	float_int_cast(float f);
 #define int(f) float_int_cast(f)
 
+// ##################################################
+// #			drivers/power.c						#
+// ##################################################
+void	cpu_reset(void);
+void	cpu_shutdown(void);
 
 // ##################################################
 // #			drivers/terminal.c					#
@@ -118,8 +123,9 @@ void		init_terminal(void);
 // ##################################################
 // #			drivers/utils.c						#
 // ##################################################
-uint8_t			read_port(uint16_t port);
-void			write_port(uint16_t port, uint8_t data);
+uint8_t		read_port(uint16_t port);
+void		write_port(uint16_t port, uint8_t data);
+void		medium_write_port(uint16_t port, uint16_t val);
 
 
 // ##################################################
@@ -163,8 +169,19 @@ int		init_devices(void);
 int		poll(void);
 
 // ##################################################
+// #			shell/cmd.c							#
+// ##################################################
+void	launch_cmd(char *cmd);
+
+// ##################################################
+// #			shell/power_cmd.c					#
+// ##################################################
+void	reboot_cmd(void);
+void	shutdown_cmd(void);
+
+// ##################################################
 // #			shell/stack_cmd.c					#
 // ##################################################
-void stack_cmd(void);
+void	stack_cmd(void);
 
 #endif

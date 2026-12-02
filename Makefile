@@ -37,6 +37,7 @@ CFLAGS      := -m32 -ffreestanding -fno-builtin -fno-stack-protector \
 SRC_DIR		:= srcs/
 
 C_SRCS      := kernel.c\
+			   drivers/power.c\
 			   drivers/utils.c\
 			   drivers/terminal.c\
 			   drivers/devices/PS2/controller.c\
@@ -47,6 +48,8 @@ C_SRCS      := kernel.c\
 			   klib/kmem.c\
 			   klib/cast.c\
 			   klib/kstr.c\
+			   shell/cmd.c\
+			   shell/power_cmd.c\
 			   shell/stack_cmd.c
 
 ASM_SRCS    := boot.s\

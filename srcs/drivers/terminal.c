@@ -6,7 +6,7 @@
 /*   By: mbirou <mbirou@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/19 17:52:43 by mbirou            #+#    #+#             */
-/*   Updated: 2026/12/02 21:20:52 by mbirou           ###   ########.fr       */
+/*   Updated: 2026/12/02 22:09:15 by eblondee         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -475,6 +475,8 @@ void	confirm_command(void)
 	save_cursor_y = y;
 	save_scroll_y = scroll_y;
 	curr_cmd = -1;
+
+	launch_cmd(cmd);
 }
 
 void	tabulation(void)

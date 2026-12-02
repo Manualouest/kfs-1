@@ -6,7 +6,7 @@
 /*   By: eblondee <eblondee@student.42angouleme.fr  +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 20:54:23 by eblondee          #+#    #+#             */
-/*   Updated: 2026/12/01 20:54:28 by eblondee         ###   ########.fr       */
+/*   Updated: 2026/12/02 20:34:01 by eblondee         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -50,7 +50,7 @@ void stack_cmd(void)
 		: "=r"(esp), "=r"(ebp), "=r"(ss)
 	);
 
-	printk("\n=== KERNEL STACK ===\n");
+	printk("=== KERNEL STACK ===\n");
 	printk("SS: 0x%x | ESP: %p | EBP: %p\n",
 		ss, (void *)(uintptr_t)esp, (void *)(uintptr_t)ebp);
 
