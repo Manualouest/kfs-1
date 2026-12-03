@@ -6,7 +6,7 @@
 /*   By: mbirou <mbirou@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/19 17:52:43 by mbirou            #+#    #+#             */
-/*   Updated: 2026/12/03 19:11:46 by mbirou           ###   ########.fr       */
+/*   Updated: 2026/12/03 19:43:33 by eblondee         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -43,6 +43,7 @@ static char					past_command_buffer[NB_SAVE_CMDS][FULL_HEIGHT * FULL_WIDTH + 1] 
 
 static void	evil_scroll_down(void);
 
+//TODO Static and cut
 
 static void	remove_cursor_char()
 {
@@ -498,13 +499,13 @@ void	write_color(const char *str, uint8_t color)
 		putchar_color(str[i], color);
 }
 
-void	write(const char *str)
+void	write(const char *str) // TODO Static
 {
 	for (size_t i = 0; str[i]; ++i)
 		putchar(str[i]);
 }
 
-void	newline(void)
+void	newline(void) // TODO Static
 {
 	remove_cursor_char();
 	x = 0;
@@ -518,7 +519,7 @@ void	confirm_command(void)
 	remove_cursor_char();
 	x = 0;
 
-	char	*cmd = get_cmd(); // TODO use returned command at end of function
+	char	*cmd = get_cmd();
 	save_cmd(cmd);
 
 	y ++;
@@ -538,7 +539,7 @@ void	tabulation(void)
 	set_cursor_pos(x, y);
 }
 
-void	set_pos(size_t nx, size_t ny)
+void	set_pos(size_t nx, size_t ny) //TODO : Static
 {
 	x = nx;
 	y = ny;
@@ -546,7 +547,7 @@ void	set_pos(size_t nx, size_t ny)
 	set_cursor_pos(x, y);
 }
 
-void	clear_line(size_t target_y)
+void	clear_line(size_t target_y) //TODO : Static
 {
 	size_t	offset = target_y * VGA_WIDTH;
 	size_t	buffer_offset = offset + (scroll_y * FULL_WIDTH);
@@ -560,7 +561,7 @@ void	clear_line(size_t target_y)
 	move_writing_cursor(0);
 }
 
-void	clear_zone(size_t target_x, size_t target_y, size_t size_x, size_t size_y)
+void	clear_zone(size_t target_x, size_t target_y, size_t size_x, size_t size_y) // TODO Static
 {
 	for (size_t index_y = 0; index_y < size_y; ++index_y)
 	{
@@ -573,7 +574,7 @@ void	clear_zone(size_t target_x, size_t target_y, size_t size_x, size_t size_y)
 	}
 }
 
-void	clear_screen(void)
+static void	reset_terminal(void)
 {
 	for (size_t index = 0; index < VGA_HEIGHT * VGA_WIDTH; ++index)
 		visible_terminal[index] = EMPTY_CHAR;
@@ -589,6 +590,19 @@ void	clear_screen(void)
 	x = 0;
 	y = 0;
 	move_writing_cursor(0);
+}
+
+void	clear_terminal(void)
+{
+	for (size_t index = 0; index < VGA_HEIGHT * VGA_WIDTH; ++index)
+		visible_terminal[index] = encode_char(' ', DEFAULT_COLOR);
+
+	for (size_t index = 0; index < FULL_HEIGHT * FULL_WIDTH; ++index)
+		buffer_terminal[curr_window][index] = encode_char(' ', DEFAULT_COLOR);
+
+	x = 0;
+	y = 0;
+	set_pos(0, 0);
 }
 
 void	erase_char(void)
@@ -639,7 +653,7 @@ void	init_terminal(void)
 	save_cursor_y = 0;
 	save_scroll_y = 0;
 
-	clear_screen();
+	reset_terminal();
 	toggle_cursor(ON);
 	set_cursor_pos(0, 0);
 

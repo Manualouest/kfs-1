@@ -50,7 +50,8 @@ C_SRCS      := kernel.c\
 			   klib/kstr.c\
 			   shell/cmd.c\
 			   shell/power_cmd.c\
-			   shell/stack_cmd.c
+			   shell/stack_cmd.c\
+			   shell/terminal_cmd.c
 
 ASM_SRCS    := boot.s\
 			   gdt/gdt_flush.s\

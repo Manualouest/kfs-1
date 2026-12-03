@@ -6,7 +6,7 @@
 /*   By: mbirou <mbirou@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/19 18:26:55 by mbirou            #+#    #+#             */
-/*   Updated: 2026/12/02 20:28:38 by eblondee         ###   ########.fr       */
+/*   Updated: 2026/12/03 18:33:24 by eblondee         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,7 +20,7 @@ void	kmain(void)
 
 	if (!init_devices())
 	{
-		write_color("Devices failed to initialise.", RED);
+		printk_color(RED, "Devices failed to initialise.\n");
 		return ;
 	}
 
@@ -28,7 +28,7 @@ void	kmain(void)
 	while (status)
 		status = poll();
 	if (status == 0)
-		write_color("Devices error 6 | 7 happened.", RED);
+		printk_color(RED, "Devices error 6 | 7 happened.\n");
 	else if (status == -1)
-		write_color("Timeout happened on a device.", RED);
+		printk_color(RED, "Timeout happened on a device.\n");
 }

@@ -6,7 +6,7 @@
 /*   By: mbirou <mbirou@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/19 17:55:43 by mbirou            #+#    #+#             */
-/*   Updated: 2026/12/03 18:01:08 by mbirou           ###   ########.fr       */
+/*   Updated: 2026/12/03 19:45:40 by eblondee         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -90,10 +90,10 @@ enum vga_color {
 
 uint16_t	invert_color(uint16_t c);
 void		switch_window(int way);
-void		toggle_cursor(STATE status);
-void		set_cursor_pos(int x, int y);
+//void		toggle_cursor(STATE status);
+//void		set_cursor_pos(int x, int y);
 uint16_t	get_cursor_pos(void);
-void		move_cursor(int move_x, int move_y);
+//void		move_cursor(int move_x, int move_y);
 void		move_writing_cursor(int move_x);
 void		move_past_cmd(int move);
 void		scroll_up(void);
@@ -112,11 +112,11 @@ void		tabulation(void);
 void		set_pos(size_t nx, size_t ny);
 void		clear_line(size_t y);
 void		clear_zone(size_t target_x, size_t target_y, size_t size_x, size_t size_y);
-void		clear_screen(void);
+void		clear_terminal(void);
 void		erase_char(void);
-uint16_t	get_curr_char(void);
-size_t		get_x(void);
-size_t		get_y(void);
+//uint16_t	get_curr_char(void);
+//size_t		get_x(void);
+//size_t		get_y(void);
 void		init_terminal(void);
 
 
@@ -183,5 +183,10 @@ void	shutdown_cmd(void);
 // #			shell/stack_cmd.c					#
 // ##################################################
 void	stack_cmd(void);
+
+// ##################################################
+// #			shell/terminal_cmd.c				#
+// ##################################################
+void	clear_cmd(void);
 
 #endif
