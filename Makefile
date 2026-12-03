@@ -39,7 +39,6 @@ SRC_DIR		:= srcs/
 C_SRCS      := kernel.c\
 			   drivers/power.c\
 			   drivers/utils.c\
-			   drivers/terminal.c\
 			   drivers/devices/PS2/controller.c\
 			   drivers/devices/PS2/mouse.c\
 			   drivers/devices/PS2/keyboard.c\
@@ -51,7 +50,14 @@ C_SRCS      := kernel.c\
 			   shell/cmd.c\
 			   shell/power_cmd.c\
 			   shell/stack_cmd.c\
-			   shell/terminal_cmd.c
+			   shell/terminal_cmd.c\
+			   srcs/drivers/terminal/clipboard.c\
+			   srcs/drivers/terminal/command.c\
+			   srcs/drivers/terminal/cursor.c\
+			   srcs/drivers/terminal/editing.c\
+			   srcs/drivers/terminal/setup.c\
+			   srcs/drivers/terminal/window.c\
+			   srcs/drivers/terminal/writing.c
 
 ASM_SRCS    := boot.s\
 			   gdt/gdt_flush.s\

@@ -6,7 +6,7 @@
 /*   By: mbirou <mbirou@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/19 18:48:51 by mbirou            #+#    #+#             */
-/*   Updated: 2026/12/03 19:01:11 by mbirou           ###   ########.fr       */
+/*   Updated: 2026/12/03 19:32:46 by mbirou           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -160,16 +160,6 @@ static void	process_inputs(uint8_t bytes[4])
 		scroll_down();
 	else if (bytes[3] & 0xF && get_state_key_status(SCRL) == OFF)
 		scroll_up();
-}
-
-void	update_mouse_pos(void)
-{
-	uint16_t	raw_pos = get_cursor_pos();
-	int			pos_x = (int)(raw_pos % VGA_WIDTH);
-	int			pos_y = (int)(raw_pos / VGA_WIDTH);
-
-	mouse_x = pos_x;
-	mouse_y = pos_y;
 }
 
 int	poll_mouse(void)
