@@ -6,7 +6,7 @@
 /*   By: mbirou <mbirou@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/19 18:48:51 by mbirou            #+#    #+#             */
-/*   Updated: 2026/11/25 20:20:42 by mbirou           ###   ########.fr       */
+/*   Updated: 2026/12/03 19:01:11 by mbirou           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -174,19 +174,32 @@ void	update_mouse_pos(void)
 
 int	poll_mouse(void)
 {
-	static	int		nb_recv = 0;
-	static	uint8_t	bytes[4] = {0};
+	static STATE	packets_are_valid = OFF;
+	static int		nb_recv = 0;
+	static uint8_t	bytes[4] = {0};
 
+	if (nb_recv > 0 && !packets_are_valid)
+	{
+		nb_recv ++;
+		flush();
+		return (1);
+	}
 	int	packet = safe_read_port(0x60);
 
 	if (packet == -1)
 		return (0);
 
-	bytes[nb_recv] = (uint8_t)packet;
+	if (nb_recv == 0 && packet & 0b00001000)
+		packets_are_valid = ON;
+
+	bytes[nb_recv] = packet;
 	if (nb_recv == 3)
 		process_inputs(bytes);
 	nb_recv ++;
 	if (nb_recv == 4)
+	{
 		nb_recv = 0;
+		packets_are_valid = OFF;
+	}
 	return (1);
 }

@@ -6,7 +6,7 @@
 /*   By: mbirou <mbirou@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/19 17:55:43 by mbirou            #+#    #+#             */
-/*   Updated: 2026/12/02 22:08:14 by eblondee         ###   ########.fr       */
+/*   Updated: 2026/12/03 18:01:08 by mbirou           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -99,7 +99,7 @@ void		move_past_cmd(int move);
 void		scroll_up(void);
 void		scroll_down(void);
 void		clipboard_to_cursor();
-void		region_to_clipboard(int8_t highlight_start[2], int8_t highlight_end[2]);
+void		region_to_clipboard(int8_t region_start[2], int8_t region_end[2]);
 void		highlight_char(int8_t pos[2], STATE state);
 void		highlight_region(int8_t highlight_start[2], int8_t highlight_end[2], STATE state);
 void		putchar_color(unsigned char c, uint8_t color);

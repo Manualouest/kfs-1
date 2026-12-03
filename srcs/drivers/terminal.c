@@ -6,7 +6,7 @@
 /*   By: mbirou <mbirou@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/19 17:52:43 by mbirou            #+#    #+#             */
-/*   Updated: 2026/12/02 22:09:15 by eblondee         ###   ########.fr       */
+/*   Updated: 2026/12/03 19:11:46 by mbirou           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,7 +18,9 @@
 #define NB_WINDOWS		5
 #define NB_SAVE_CMDS	20
 #define VGA_ADDRESS		0xB8000
-#define EMPTY_CHAR		0b0000111100100000	// ' ' in default color
+#define EMPTY_CHAR		0b0000000000100000	// ' ' in FULL BLACK
+#define EMPTY_CHAR_HIGH	0b1111111100100000	// ' ' in FULL WHITE
+#define EMPTY_CHAR_CUR	0b0000111100100000	// ' ' in default color for the cursor
 
 static size_t				x;
 static size_t				y;
@@ -42,10 +44,19 @@ static char					past_command_buffer[NB_SAVE_CMDS][FULL_HEIGHT * FULL_WIDTH + 1] 
 static void	evil_scroll_down(void);
 
 
+static void	remove_cursor_char()
+{
+	if (visible_terminal[y * VGA_WIDTH + x] == EMPTY_CHAR_CUR)
+		visible_terminal[y * VGA_WIDTH + x] = EMPTY_CHAR;
+	else if (visible_terminal[y * VGA_WIDTH + x] == invert_color(EMPTY_CHAR_CUR))
+		visible_terminal[y * VGA_WIDTH + x] = EMPTY_CHAR_HIGH;
+}
+
 char	*get_cmd() // TODO: rework
 {
+	remove_cursor_char();
 	size_t	i = 0;
-	while (y * VGA_WIDTH + i < VGA_HEIGHT * VGA_WIDTH && visible_terminal[y * VGA_WIDTH + i] != EMPTY_CHAR)
+	while (y * VGA_WIDTH + i < VGA_HEIGHT * VGA_WIDTH && (visible_terminal[y * VGA_WIDTH + i] != EMPTY_CHAR && visible_terminal[y * VGA_WIDTH + i] != EMPTY_CHAR_HIGH))
 	{
 		command_buffer[i] = (visible_terminal[y * VGA_WIDTH + i] & 0xFF);
 		i ++;
@@ -74,7 +85,7 @@ static size_t	find_last_char(size_t line)
 	size_t	line_x = VGA_WIDTH;
 
 	for (; line_x > 0; --line_x)
-		if ((visible_terminal[line * VGA_WIDTH + line_x] & 0xFF) != ' ')
+		if (visible_terminal[line * VGA_WIDTH + line_x] != EMPTY_CHAR && visible_terminal[line * VGA_WIDTH + line_x] != EMPTY_CHAR_HIGH)
 			break;
 	return (line_x + (line_x != VGA_WIDTH - 1 && line_x != 0));
 }
@@ -89,19 +100,23 @@ void	switch_window(int way)
 		curr_window = 0;
 	
 	for (size_t index = 0; index < VGA_HEIGHT * VGA_WIDTH; ++index)
-		visible_terminal[index] = encode_char(' ', DEFAULT_COLOR);
+		visible_terminal[index] = EMPTY_CHAR;
 
 	set_pos(0, 0);
 	scroll_y = 0;
 	offset_y = 0;
 
 	int	len = FULL_HEIGHT * FULL_WIDTH - 1;
-	while (len >= 0 && (buffer_terminal[curr_window][len] & 0xFF) == ' ')
+	while (len >= 0 && (buffer_terminal[curr_window][len] == EMPTY_CHAR || buffer_terminal[curr_window][len] == EMPTY_CHAR_HIGH))
 		len --;
 	int	i = 0;
 	while (i <= len)
 	{
 		putchar_color(buffer_terminal[curr_window][i], buffer_terminal[curr_window][i] >> 8);
+		if (visible_terminal[i] == EMPTY_CHAR)
+			visible_terminal[i] = encode_char('*', DEFAULT_COLOR);
+		// if ((buffer_terminal[curr_window][i] & 0xFF) == ' ')
+		// 	printk("|%d|", buffer_terminal[curr_window][i] >> 8);
 		i ++;
 	}
 	set_pos(x, y);
@@ -147,8 +162,11 @@ uint16_t	get_cursor_pos(void)
 void	move_cursor(int move_x, int move_y)
 {
 	uint16_t	raw_pos = get_cursor_pos();
-	int			pos_x = (int)(raw_pos % VGA_WIDTH) + move_x;
-	int			pos_y = (int)(raw_pos / VGA_WIDTH) + move_y;
+	int			pos_x = (int)(raw_pos % VGA_WIDTH);
+	int			pos_y = (int)(raw_pos / VGA_WIDTH);
+
+	pos_x += move_x;
+	pos_y += move_y;
 
 	if (pos_x < 0 || pos_y < 0)
 		return ;
@@ -172,6 +190,7 @@ static void	verify_pos(void)
 		y = VGA_HEIGHT - 1;
 		set_cursor_pos(x, y);
 	}
+	move_writing_cursor(0);
 }
 
 void	move_writing_cursor(int move_x)
@@ -180,7 +199,20 @@ void	move_writing_cursor(int move_x)
 		|| (x == VGA_WIDTH - 1 && move_x > 0))
 		return ;
 	
+	if (move_x > 0 && visible_terminal[y * VGA_WIDTH + x] == EMPTY_CHAR_CUR
+		&& (visible_terminal[y * VGA_WIDTH + x + move_x] == EMPTY_CHAR
+			|| visible_terminal[y * VGA_WIDTH + x + move_x] == EMPTY_CHAR_HIGH))
+		return ;
+
+	remove_cursor_char();
+
 	x += move_x;
+
+	if (visible_terminal[y * VGA_WIDTH + x] == EMPTY_CHAR)
+		visible_terminal[y * VGA_WIDTH + x] = EMPTY_CHAR_CUR;
+	else if (visible_terminal[y * VGA_WIDTH + x] == EMPTY_CHAR_HIGH)
+		visible_terminal[y * VGA_WIDTH + x] = invert_color(EMPTY_CHAR_CUR);
+
 	set_cursor_pos(x, y);
 }
 
@@ -215,6 +247,7 @@ void	move_past_cmd(int move)
 		for (i = 0; cmd[i]; ++i)
 			curr_command_buffer[i] = cmd[i];
 		curr_command_buffer[i] = 0;
+		move_writing_cursor(0);
 	}
 
 	if ((curr_cmd == -1 && move < 0)
@@ -254,6 +287,7 @@ void	scroll_up(void)
 {
 	if (scroll_y == 0)
 		return ;
+	remove_cursor_char();
 	scroll_y --;
 	offset_y ++;
 
@@ -262,12 +296,14 @@ void	scroll_up(void)
 		visible_terminal[i] = buffer_terminal[curr_window][buffer_offset + i];
 
 	move_cursor(0, 1);
+	move_writing_cursor(0);
 }
 
 void	scroll_down(void)
 {
 	if (scroll_y == FULL_HEIGHT - VGA_HEIGHT || offset_y == 0)
 		return ;
+	remove_cursor_char();
 	scroll_y ++;
 	offset_y --;
 
@@ -276,6 +312,7 @@ void	scroll_down(void)
 		visible_terminal[i] = buffer_terminal[curr_window][buffer_offset + i];
 
 	move_cursor(0, -1);
+	move_writing_cursor(0);
 }
 
 static void	evil_scroll_down(void)
@@ -290,6 +327,7 @@ static void	evil_scroll_down(void)
 			visible_terminal[i] = buffer_terminal[curr_window][buffer_offset + i];
 		return ;
 	}
+	remove_cursor_char();
 	scroll_y ++;
 
 	size_t	buffer_offset = scroll_y * FULL_WIDTH;
@@ -297,10 +335,12 @@ static void	evil_scroll_down(void)
 		visible_terminal[i] = buffer_terminal[curr_window][buffer_offset + i];
 
 	move_cursor(0, 1);
+	move_writing_cursor(0);
 }
 
 void	clipboard_to_cursor()
 {
+	remove_cursor_char();
 	for (size_t i = 0; i < VGA_HEIGHT; ++i)
 	{
 		for (size_t ii = 0; clipboard[i][ii]; ++ii)
@@ -310,10 +350,11 @@ void	clipboard_to_cursor()
 	}
 }
 
-void	region_to_clipboard(int8_t highlight_start[2], int8_t highlight_end[2])
+void	region_to_clipboard(int8_t region_start[2], int8_t region_end[2])
 {
-	int8_t	start[2] = {highlight_start[0], highlight_start[1]};
-	int8_t	end[2] = {highlight_end[0], highlight_end[1]};
+	remove_cursor_char();
+	int8_t	start[2] = {region_start[0], region_start[1]};
+	int8_t	end[2] = {region_end[0], region_end[1]};
 	if (start[1] == end[1] && start[0] > end[0])
 	{
 		uint8_t	tmp = start[0];
@@ -341,7 +382,7 @@ void	region_to_clipboard(int8_t highlight_start[2], int8_t highlight_end[2])
 	int	in_empty = 1;
 	for (int i = end[1] * VGA_WIDTH + end[0]; i >= start[1] * VGA_WIDTH + start[0]; --i)
 	{
-		if (in_empty && (visible_terminal[i] & 0xFF) == ' ')
+		if (in_empty && (visible_terminal[i] == EMPTY_CHAR || visible_terminal[i] == EMPTY_CHAR_HIGH))
 			clipboard[clip_i][clip_ii] = 0;
 		else
 		{
@@ -359,10 +400,15 @@ void	region_to_clipboard(int8_t highlight_start[2], int8_t highlight_end[2])
 			in_empty = 1;
 		}
 	}
+	move_writing_cursor(0);
 }
 
 void	highlight_char(int8_t pos[2], STATE state)
 {
+	if (state && visible_terminal[pos[1] * VGA_WIDTH + pos[0]] == EMPTY_CHAR)
+		visible_terminal[pos[1] * VGA_WIDTH + pos[0]] = EMPTY_CHAR_HIGH;
+	else if (!state && visible_terminal[pos[1] * VGA_WIDTH + pos[0]] == EMPTY_CHAR_HIGH)
+		visible_terminal[pos[1] * VGA_WIDTH + pos[0]] = EMPTY_CHAR;
 	if (state && !(visible_terminal[pos[1] * VGA_WIDTH + pos[0]] >> 12))
 		visible_terminal[pos[1] * VGA_WIDTH + pos[0]] = invert_color(visible_terminal[pos[1] * VGA_WIDTH + pos[0]]);
 	else if (!state && (visible_terminal[pos[1] * VGA_WIDTH + pos[0]] >> 12))
@@ -390,7 +436,11 @@ void	highlight_region(int8_t highlight_start[2], int8_t highlight_end[2], STATE 
 	}
 	for (int i = start[1] * VGA_WIDTH + start[0]; i <= end[1] * VGA_WIDTH + end[0]; ++i)
 	{
-		if (state && !(visible_terminal[i] >> 12))
+		if (state && visible_terminal[i] == EMPTY_CHAR)
+			visible_terminal[i] = EMPTY_CHAR_HIGH;
+		else if (!state && visible_terminal[i] == EMPTY_CHAR_HIGH)
+			visible_terminal[i] = EMPTY_CHAR;
+		else if (state && !(visible_terminal[i] >> 12))
 			visible_terminal[i] = invert_color(visible_terminal[i]);
 		else if (!state && (visible_terminal[i] >> 12))
 			visible_terminal[i] = invert_color(visible_terminal[i]);
@@ -456,6 +506,7 @@ void	write(const char *str)
 
 void	newline(void)
 {
+	remove_cursor_char();
 	x = 0;
 	y ++;
 	verify_pos();
@@ -464,6 +515,7 @@ void	newline(void)
 
 void	confirm_command(void)
 {
+	remove_cursor_char();
 	x = 0;
 
 	char	*cmd = get_cmd(); // TODO use returned command at end of function
@@ -505,6 +557,7 @@ void	clear_line(size_t target_y)
 	}
 	if (target_y == y)
 		x = 0;
+	move_writing_cursor(0);
 }
 
 void	clear_zone(size_t target_x, size_t target_y, size_t size_x, size_t size_y)
@@ -523,11 +576,11 @@ void	clear_zone(size_t target_x, size_t target_y, size_t size_x, size_t size_y)
 void	clear_screen(void)
 {
 	for (size_t index = 0; index < VGA_HEIGHT * VGA_WIDTH; ++index)
-		visible_terminal[index] = encode_char(' ', DEFAULT_COLOR);
+		visible_terminal[index] = EMPTY_CHAR;
 
 	for (size_t window = 0; window < NB_WINDOWS; ++window)
 		for (size_t index = 0; index < FULL_HEIGHT * FULL_WIDTH; ++index)
-			buffer_terminal[window][index] = encode_char(' ', DEFAULT_COLOR);
+			buffer_terminal[window][index] = EMPTY_CHAR;
 
 	for (size_t i = 0; i < VGA_HEIGHT + 1; ++i)
 		for (size_t ii = 0; ii < VGA_WIDTH + 1; ++ii)
@@ -535,6 +588,7 @@ void	clear_screen(void)
 
 	x = 0;
 	y = 0;
+	move_writing_cursor(0);
 }
 
 void	erase_char(void)
@@ -552,7 +606,7 @@ void	erase_char(void)
 	}
 
 	move_cursor(-1, 0);
-	x --;
+	move_writing_cursor(-1);
 
 	visible_terminal[y * VGA_WIDTH + x] = EMPTY_CHAR;
 	buffer_terminal[curr_window][(y + scroll_y) * FULL_WIDTH + x] = EMPTY_CHAR;
@@ -581,7 +635,7 @@ void	init_terminal(void)
 	offset_y = 0;
 	cursos_status = 1;
 	curr_window = 0;
-	curr_cmd = 0;
+	curr_cmd = -1;
 	save_cursor_y = 0;
 	save_scroll_y = 0;
 
@@ -591,17 +645,17 @@ void	init_terminal(void)
 
 	printk_color(RED, forty_two1);
 	printk("\n\nthis is window 1");
-	switch_window(1);
-	printk_color(GREEN, forty_two2);
-	printk("\n\nthis is window 2");
-	switch_window(1);
-	printk_color(CYAN, forty_two3);
-	printk("\n\nthis is window 3");
-	switch_window(1);
-	printk_color(MAGENTA, forty_two4);
-	printk("\n\nthis is window 4");
-	switch_window(1);
-	printk_color(BROWN, forty_two5);
-	printk("\n\nthis is window 5");
-	switch_window(1);
+	// switch_window(1);
+	// printk_color(GREEN, forty_two2);
+	// printk("\n\nthis is window 2");
+	// switch_window(1);
+	// printk_color(CYAN, forty_two3);
+	// printk("\n\nthis is window 3");
+	// switch_window(1);
+	// printk_color(MAGENTA, forty_two4);
+	// printk("\n\nthis is window 4");
+	// switch_window(1);
+	// printk_color(BROWN, forty_two5);
+	// printk("\n\nthis is window 5");
+	// switch_window(1);
 }

@@ -6,7 +6,7 @@
 /*   By: mbirou <mbirou@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/19 23:24:49 by mbirou            #+#    #+#             */
-/*   Updated: 2026/12/02 20:43:14 by mbirou           ###   ########.fr       */
+/*   Updated: 2026/12/03 19:03:41 by mbirou           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,7 +21,7 @@ enum KEYS{	NONE, KEY_ESCAPE, KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KE
 			KEY_KP_7, KEY_KP_8, KEY_KP_9, KEY_KP_SUB, KEY_KP_4, KEY_KP_5, KEY_KP_6, KEY_KP_ADD, KEY_KP_1, KEY_KP_2, KEY_KP_3, KEY_KP_0,
 			KEY_KP_DOT, BAD, BAD1, BAD2, KEY_F11, KEY_F12 };
 
-enum SPECIAL_KEYS{	UP = 0xC8, LEFT = 0xCB, RIGHT = 0xCD, DOWN = 0xD0};
+enum SPECIAL_KEYS{	KEY_KP_ENTER = 0x1C, KEY_UP = 0xC8, KEY_PG_UP = 0x49, KEY_LEFT = 0xCB, KEY_RIGHT = 0xCD, KEY_DOWN = 0xD0, KEY_PG_DOWN = 0x51};
 
 static const char	*key_values[89] = {	"BAD", "ESCAPE", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "=", "BACKSPACE", "TAB",
 									"q", "w", "e", "r", "t", "y", "u", "i", "o", "p", "[", "]", "ENTER", "LEFT_CTRL",
@@ -65,16 +65,20 @@ static int	second_special_keys(uint8_t keycode)
 {
 	switch (keycode)
 	{
-		case UP:
+		case KEY_KP_ENTER:
+			if (!get_state_key_status(CTRL | ALT))
+				confirm_command();
+			break;
+		case KEY_UP: case KEY_PG_UP:
 			move_past_cmd(1);
 			break;
-		case LEFT:
+		case KEY_LEFT:
 			move_writing_cursor(-1);
 			break;
-		case RIGHT:
+		case KEY_RIGHT:
 			move_writing_cursor(1);
 			break;
-		case DOWN:
+		case KEY_DOWN: case KEY_PG_DOWN:
 			move_past_cmd(-1);
 			break;
 		
@@ -185,6 +189,27 @@ static int	key_is_from_keypad(uint8_t keycode)
 	}
 }
 
+static void	special_keypad_action(uint8_t scancode)
+{
+	switch (scancode)
+	{
+		case KEY_KP_8: case KEY_KP_9:
+			move_past_cmd(1);
+			break;
+		case KEY_KP_4:
+			move_writing_cursor(-1);
+			break;
+		case KEY_KP_6:
+			move_writing_cursor(1);
+			break;
+		case KEY_KP_2: case KEY_KP_3:
+			move_past_cmd(-1);
+			break;
+		default:
+			return ;
+	}
+}
+
 int	poll_keyboard(void)
 {
 	int	scancode = safe_read_port(0x60);
@@ -216,7 +241,10 @@ int	poll_keyboard(void)
 		return (1);
 	
 	if (get_state_key_status(NUM) == OFF && key_is_from_keypad(scancode))
+	{
+		special_keypad_action(scancode);
 		return (1);
+	}
 
 	if (get_state_key_status(SHIFT) ^ get_state_key_status(CAPS))
 	{
