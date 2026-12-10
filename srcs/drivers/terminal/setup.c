@@ -32,14 +32,7 @@ size_t				save_cursor_y;
 size_t				save_scroll_y;
 char				past_command_buffer[NB_SAVE_CMDS][FULL_HEIGHT * FULL_WIDTH + 1] = {0};
 
-
-void	remove_cursor_char()
-{
-	if (visible_terminal[raw_y * VGA_WIDTH + raw_x] == EMPTY_CHAR_CUR)
-		visible_terminal[raw_y * VGA_WIDTH + raw_x] = EMPTY_CHAR;
-	else if (visible_terminal[raw_y * VGA_WIDTH + raw_x] == invert_color(EMPTY_CHAR_CUR))
-		visible_terminal[raw_y * VGA_WIDTH + raw_x] = EMPTY_CHAR_HIGH;
-}
+size_t				writing_lines[NB_WINDOWS][3] = {0};
 
 void	verify_pos(void)
 {

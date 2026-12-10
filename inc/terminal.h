@@ -51,7 +51,7 @@ enum vga_color {
 # define NB_WINDOWS			5
 # define NB_SAVE_CMDS		20
 # define VGA_ADDRESS		0xB8000
-# define EMPTY_CHAR			0b0000000000100000	// ' ' in FULL BLACK
+# define EMPTY_CHAR			0b0000111100100000	// ' ' in FULL BLACK
 # define EMPTY_CHAR_HIGH	0b1111111100100000	// ' ' in FULL WHITE
 # define EMPTY_CHAR_CUR		0b0000111100100000	// ' ' in default color for the cursor
 
@@ -74,6 +74,14 @@ extern int					curr_cmd;
 extern size_t				save_cursor_y;
 extern size_t				save_scroll_y;
 extern char					past_command_buffer[NB_SAVE_CMDS][FULL_HEIGHT * FULL_WIDTH + 1];
+
+extern size_t				writing_lines[NB_WINDOWS][3];
+
+enum stend {
+	START = 0,
+	END_Y = 1,
+	END_X = 2,
+};
 
 
 // ##################################################

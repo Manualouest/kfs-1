@@ -13,8 +13,7 @@
 #include <terminal.h>
 
 void	clipboard_to_cursor()
-{
-	remove_cursor_char();
+{	
 	for (size_t i = 0; i < VGA_HEIGHT; ++i)
 	{
 		for (size_t ii = 0; clipboard[i][ii]; ++ii)
@@ -26,7 +25,6 @@ void	clipboard_to_cursor()
 
 void	region_to_clipboard(int8_t region_start[2], int8_t region_end[2])
 {
-	remove_cursor_char();
 	int8_t	start[2] = {region_start[0], region_start[1]};
 	int8_t	end[2] = {region_end[0], region_end[1]};
 	if (start[1] == end[1] && start[0] > end[0])

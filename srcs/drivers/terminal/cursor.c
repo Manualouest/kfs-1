@@ -68,23 +68,34 @@ void	move_cursor(int move_x, int move_y)
 
 void	move_writing_cursor(int move_x)
 {
-	if ((raw_x == 0 && move_x < 0)
-		|| (raw_x == VGA_WIDTH - 1 && move_x > 0))
+	if (raw_x == 0 && move_x < 0 && raw_y <= writing_lines[curr_window][START])
 		return ;
-	
-	if (move_x > 0 && visible_terminal[raw_y * VGA_WIDTH + raw_x] == EMPTY_CHAR_CUR
-		&& (visible_terminal[raw_y * VGA_WIDTH + raw_x + move_x] == EMPTY_CHAR
-			|| visible_terminal[raw_y * VGA_WIDTH + raw_x + move_x] == EMPTY_CHAR_HIGH))
+	if (raw_x == VGA_WIDTH - 1 && move_x > 0 && raw_y == VGA_HEIGHT)
+		return ;
+	if (writing_lines[curr_window][END_Y] == raw_y && raw_x == writing_lines[curr_window][END_X] && move_x > 0)
 		return ;
 
-	remove_cursor_char();
+	if (raw_x == 0 && move_x < 0)
+	{
+		raw_x = VGA_WIDTH - 1;
+		raw_y--;
+	}
+	else if (raw_x == VGA_WIDTH - 1 && move_x > 0)
+	{
+		raw_x = 0;
+		raw_y++;
+	}
+	else
+		raw_x += move_x;
 
-	raw_x += move_x;
+	if (raw_x > writing_lines[curr_window][END_X] && writing_lines[curr_window][END_Y] == raw_y)
+		writing_lines[curr_window][END_X] = raw_x;
 
-	if (visible_terminal[raw_y * VGA_WIDTH + raw_x] == EMPTY_CHAR)
-		visible_terminal[raw_y * VGA_WIDTH + raw_x] = EMPTY_CHAR_CUR;
-	else if (visible_terminal[raw_y * VGA_WIDTH + raw_x] == EMPTY_CHAR_HIGH)
-		visible_terminal[raw_y * VGA_WIDTH + raw_x] = invert_color(EMPTY_CHAR_CUR);
+	if (raw_y > writing_lines[curr_window][END_Y])
+	{
+		writing_lines[curr_window][END_Y] = raw_y;
+		writing_lines[curr_window][END_X] = raw_x;
+	}
 
 	set_cursor_pos(raw_x, raw_y);
 }

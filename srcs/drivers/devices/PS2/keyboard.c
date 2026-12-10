@@ -88,6 +88,27 @@ static int	second_special_keys(uint8_t keycode)
 	return (1);
 }
 
+static void	special_keypad_action(uint8_t scancode)
+{
+	switch (scancode)
+	{
+		case KEY_KP_8: case KEY_KP_9:
+			move_past_cmd(1);
+			break;
+		case KEY_KP_4:
+			move_writing_cursor(-1);
+			break;
+		case KEY_KP_6:
+			move_writing_cursor(1);
+			break;
+		case KEY_KP_2: case KEY_KP_3:
+			move_past_cmd(-1);
+			break;
+		default:
+			return ;
+	}
+}
+
 static int	special_keys(uint8_t keycode)
 {
 	switch (keycode)
@@ -186,27 +207,6 @@ static int	key_is_from_keypad(uint8_t keycode)
 		
 		default:
 			return (0);
-	}
-}
-
-static void	special_keypad_action(uint8_t scancode)
-{
-	switch (scancode)
-	{
-		case KEY_KP_8: case KEY_KP_9:
-			move_past_cmd(1);
-			break;
-		case KEY_KP_4:
-			move_writing_cursor(-1);
-			break;
-		case KEY_KP_6:
-			move_writing_cursor(1);
-			break;
-		case KEY_KP_2: case KEY_KP_3:
-			move_past_cmd(-1);
-			break;
-		default:
-			return ;
 	}
 }
 

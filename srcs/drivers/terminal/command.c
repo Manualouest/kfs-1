@@ -10,20 +10,18 @@
 /*                                                                            */
 /* ************************************************************************** */
 
-#include <terminal.h>
+#include "terminal.h"
 
-char	*get_cmd() // TODO: rework
+char	*get_cmd()
 {
-	remove_cursor_char();
-	size_t	i = 0;
-	while (raw_y * VGA_WIDTH + i < VGA_HEIGHT * VGA_WIDTH
-		&& (visible_terminal[raw_y * VGA_WIDTH + i] != EMPTY_CHAR
-			&& visible_terminal[raw_y * VGA_WIDTH + i] != EMPTY_CHAR_HIGH))
+	size_t	offset = writing_lines[curr_window][START] * VGA_WIDTH;
+	size_t	i = offset;
+	while (i < writing_lines[curr_window][END_Y] * VGA_WIDTH + writing_lines[curr_window][END_X])
 	{
-		command_buffer[i] = (visible_terminal[raw_y * VGA_WIDTH + i] & 0xFF);
+		command_buffer[i - offset] = (visible_terminal[i] & 0xFF);
 		i ++;
 	}
-	command_buffer[i] = 0;
+	command_buffer[i - offset] = 0;
 	return (command_buffer);
 }
 
@@ -77,17 +75,12 @@ void	move_past_cmd(int move)
 
 	curr_cmd += move;
 
-	clear_zone(0, save_cursor_y, VGA_WIDTH - 1, (save_scroll_y == scroll_y ? raw_y: (VGA_HEIGHT - 1) + (scroll_y - save_scroll_y)));
+	clear_zone(0, writing_lines[curr_window][START], VGA_WIDTH, writing_lines[curr_window][END_Y]);
 
-	while (scroll_y != save_scroll_y)
-	{
-		if (scroll_y > save_scroll_y)
-			scroll_up();
-		else
-			scroll_down();
-	}
+	set_pos(0, writing_lines[curr_window][START]);
+	writing_lines[curr_window][END_X] = 0;
+	writing_lines[curr_window][END_Y] = 0;
 
-	set_pos(0, save_cursor_y);
 	if (curr_cmd == -1)
 		write(curr_command_buffer);
 	else
@@ -95,8 +88,7 @@ void	move_past_cmd(int move)
 }
 
 void	confirm_command(void)
-{
-	remove_cursor_char();
+{	
 	raw_x = 0;
 
 	char	*cmd = get_cmd();
@@ -110,4 +102,7 @@ void	confirm_command(void)
 	curr_cmd = -1;
 
 	launch_cmd(cmd);
+
+	writing_lines[curr_window][START] = writing_lines[curr_window][END_Y];
+	writing_lines[curr_window][END_X] = raw_x;
 }

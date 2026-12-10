@@ -38,6 +38,8 @@ void	switch_window(int way)
 		putchar_color(windows[curr_window][i], windows[curr_window][i] >> 8);
 		i ++;
 	}
+
+	writing_lines[curr_window][END_X] = 0;
 	set_pos(raw_x, raw_y);
 }
 
@@ -45,7 +47,7 @@ void	scroll_up(void)
 {
 	if (scroll_y == 0)
 		return ;
-	remove_cursor_char();
+	
 	scroll_y --;
 	offset_y ++;
 
@@ -54,14 +56,13 @@ void	scroll_up(void)
 		visible_terminal[i] = windows[curr_window][buffer_offset + i];
 
 	move_cursor(0, 1);
-	move_writing_cursor(0);
 }
 
 void	scroll_down(void)
 {
 	if (scroll_y == FULL_HEIGHT - VGA_HEIGHT || offset_y == 0)
 		return ;
-	remove_cursor_char();
+	
 	scroll_y ++;
 	offset_y --;
 
@@ -70,11 +71,12 @@ void	scroll_down(void)
 		visible_terminal[i] = windows[curr_window][buffer_offset + i];
 
 	move_cursor(0, -1);
-	move_writing_cursor(0);
 }
 
 void	evil_scroll_down(void)
 {
+	if (writing_lines[curr_window][START] > 0)
+		writing_lines[curr_window][START] -= 1;
 	if (scroll_y == FULL_HEIGHT - VGA_HEIGHT)
 	{
 		for (size_t i = 0; i < FULL_HEIGHT * FULL_WIDTH - FULL_WIDTH; ++i)
@@ -85,13 +87,10 @@ void	evil_scroll_down(void)
 			visible_terminal[i] = windows[curr_window][buffer_offset + i];
 		return ;
 	}
-	remove_cursor_char();
+	
 	scroll_y ++;
-
 	size_t	buffer_offset = scroll_y * FULL_WIDTH;
 	for (size_t i = 0; i < VGA_HEIGHT * VGA_WIDTH; ++i)
 		visible_terminal[i] = windows[curr_window][buffer_offset + i];
-
 	move_cursor(0, 1);
-	move_writing_cursor(0);
 }

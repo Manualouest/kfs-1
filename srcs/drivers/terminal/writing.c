@@ -29,7 +29,6 @@ inline uint16_t	invert_color(uint16_t c)
 
 void	newline(void)
 {
-	remove_cursor_char();
 	raw_x = 0;
 	raw_y ++;
 	verify_pos();
@@ -63,7 +62,7 @@ void	putchar_color(unsigned char c, uint8_t color)
 	visible_terminal[raw_y * VGA_WIDTH + raw_x] = encode_char(c, color);
 	windows[curr_window][(raw_y + scroll_y) * FULL_WIDTH + raw_x] = encode_char(c, color);
 	raw_x ++;
-	move_cursor(1, 0);
+	// move_cursor(1, 0);
 	verify_pos();
 }
 
@@ -77,7 +76,7 @@ void	putchar(unsigned char c)
 	visible_terminal[raw_y * VGA_WIDTH + raw_x] = encode_char(c, DEFAULT_COLOR);
 	windows[curr_window][(raw_y + scroll_y) * FULL_WIDTH + raw_x] = encode_char(c, DEFAULT_COLOR);
 	raw_x ++;
-	move_cursor(1, 0);
+	// move_cursor(1, 0);
 	verify_pos();
 }
 

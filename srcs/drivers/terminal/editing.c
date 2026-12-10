@@ -41,13 +41,17 @@ void	clear_zone(size_t target_x, size_t target_y, size_t size_x, size_t size_y) 
 void	clear_terminal(void)
 {
 	for (size_t index = 0; index < VGA_HEIGHT * VGA_WIDTH; ++index)
-		visible_terminal[index] = encode_char(' ', DEFAULT_COLOR);
+		visible_terminal[index] = EMPTY_CHAR;
 
 	for (size_t index = 0; index < FULL_HEIGHT * FULL_WIDTH; ++index)
-		windows[curr_window][index] = encode_char(' ', DEFAULT_COLOR);
+		windows[curr_window][index] = EMPTY_CHAR;
 
 	raw_x = 0;
 	raw_y = 0;
+	
+	writing_lines[curr_window][START] = 0;
+	writing_lines[curr_window][END_Y] = 0;
+	writing_lines[curr_window][END_X] = 0;
 	set_pos(0, 0);
 }
 
@@ -65,15 +69,23 @@ void	erase_char(void)
 {
 	if (raw_x == 0)
 	{
+		if (raw_y <= writing_lines[curr_window][START])
+			return ;
 		if (raw_y == 0)
 			return ;
 		raw_y --;
 		raw_x = find_last_char(raw_y);
+		writing_lines[curr_window][END_Y] = 0;
+		writing_lines[curr_window][END_X] = raw_x;
 		move_cursor(raw_x, -1);
+		move_writing_cursor(0);
 		visible_terminal[raw_y * VGA_WIDTH + raw_x] = EMPTY_CHAR;
 		windows[curr_window][(raw_y + scroll_y) * FULL_WIDTH + raw_x] = EMPTY_CHAR;
+
 		return ;
 	}
+
+	writing_lines[curr_window][END_X] -= 1;
 
 	move_cursor(-1, 0);
 	move_writing_cursor(-1);

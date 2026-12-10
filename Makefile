@@ -31,7 +31,8 @@ INC_DIR		:= inc/
 
 CC          := gcc
 CFLAGS      := -m32 -ffreestanding -fno-builtin -fno-stack-protector \
-               -nostdlib -nodefaultlibs -Wall -Wextra \
+               -nostdlib -nodefaultlibs -mno-mmx -mno-sse -mno-sse2 \
+			   -Wall -Wextra \
 			   -I$(INC_DIR)
 
 SRC_DIR		:= srcs/
